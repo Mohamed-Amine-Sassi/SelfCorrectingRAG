@@ -85,9 +85,18 @@ The pipeline is scored with [RAGAS](https://docs.ragas.io) on 50 questions with 
 |---|---|---|---|
 | Baseline (retrieve + generate, 7 chunks) | 0.85 | 0.72 | 0.86 |
 
+**Baseline vs self-correcting** (December 2026): the same 50 questions, both versions scored by the same local judge (`qwen2.5:7b`), without the correction described below.
+
+| Version | Faithfulness | Answer relevancy | Context precision |
+|---|---|---|---|
+| Baseline | 0.94 | 0.72 | 0.84 |
+| Self-correcting | 0.94 | 0.76 | 0.91 |
+
+Grading the chunks gives cleaner context, while faithfulness was already high and did not change. On these questions the query was never rewritten and 3 answers were regenerated, so harder questions are needed to test the retry loops.
+
 Notes on the method:
 
-- A small local judge (`qwen2.5`) gave **false zeros** on answers that were actually supported. I re-scored the 14 zero-faithfulness rows with a stronger Groq judge (`gpt-oss-120b`); 13 of them became 0.67 to 1.0. The faithfulness figure above includes this correction (0.60 before it). The remaining zero is a genuine retrieval failure.
+- A small local judge (`qwen2.5`) gave **false zeros** on answers that were actually supported. I re-scored the 14 zero-faithfulness rows with a stronger Groq judge (`gpt-oss-120b`); 13 of them became 0.67 to 1.0. The 0.85 faithfulness in the first table includes this correction (0.60 before it). The remaining zero is a genuine retrieval failure.
 - Relevancy and precision come from the original judge run. The scores are only comparable between runs that use the same judge, questions and settings.
 - Answer relevancy scores refusals ("the context does not contain this") as 0, which lowers the average when retrieval fails.
 - The evaluation dataset is **not included** in this repository because it contains passages from a copyrighted book. `RAGAS/build_eval.py` rebuilds it for your own PDF.
